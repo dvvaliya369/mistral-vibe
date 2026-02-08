@@ -22,9 +22,12 @@ class ContextProgress(NoMarkupStatic):
 
     def watch_tokens(self, new_state: TokenState) -> None:
         if new_state.max_tokens == 0:
-            self.update("")
-            return
+            new_text = ""
+        else:
+            ratio = min(1, new_state.current_tokens / new_state.max_tokens)
+            new_text = f"{ratio:.0%} of {new_state.max_tokens // 1000}k tokens"
 
-        ratio = min(1, new_state.current_tokens / new_state.max_tokens)
-        text = f"{ratio:.0%} of {new_state.max_tokens // 1000}k tokens"
-        self.update(text)
+        # Only update if the text has changed to avoid triggering unnecessary layout recalculations
+        # that can interfere with scroll anchoring
+        if self.renderable != new_text:
+            self.update(new_text)
