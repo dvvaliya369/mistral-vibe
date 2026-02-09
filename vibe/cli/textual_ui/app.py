@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, VerticalScroll
-from textual.events import AppBlur, AppFocus, MouseUp
+from textual.events import AppBlur, AppFocus, MouseScrollDown, MouseScrollUp, MouseUp
 from textual.widget import Widget
 from textual.widgets import Static
 
@@ -1015,6 +1015,17 @@ class VibeApp(App):  # noqa: PLR0904
         try:
             chat = self.query_one("#chat", VerticalScroll)
             chat.scroll_relative(y=5, animate=False)
+            if self._is_scrolled_to_bottom(chat):
+                self._auto_scroll = True
+        except Exception:
+            pass
+
+    def on_mouse_scroll_up(self, event: MouseScrollUp) -> None:
+        self._auto_scroll = False
+
+    def on_mouse_scroll_down(self, event: MouseScrollDown) -> None:
+        try:
+            chat = self.query_one("#chat", VerticalScroll)
             if self._is_scrolled_to_bottom(chat):
                 self._auto_scroll = True
         except Exception:
